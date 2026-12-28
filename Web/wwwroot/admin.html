@@ -1,0 +1,46 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản lý sinh nhật</title>
+<style>
+body{font:16px/1.55 system-ui;color:#35482d;background:#eff1dc;max-width:680px;margin:auto;padding:22px}
+form,article{background:#fffaf1;padding:20px;border-radius:22px;margin:15px 0;overflow-wrap:anywhere;white-space:pre-line}
+input,textarea,button{box-sizing:border-box;border:1px solid #c3ceaa;border-radius:14px;padding:12px;font:inherit;margin:6px 0}
+input,textarea{display:block;width:100%}button{cursor:pointer;background:#486443;color:white;margin-right:6px}
+#status{position:sticky;top:0;background:#ffe2be}
+</style>
+<h1>🍵 Phòng sinh nhật</h1><div id="status" role="status"></div>
+<form id="login"><label>Mật khẩu người tổ chức<input id="pw" type="password" autocomplete="current-password" required></label><button>Đăng nhập</button></form>
+<main hidden id="main"><button id="logout">Đăng xuất</button>
+<p>Nội dung chỉnh tại NoiDungSinhNhat.json trong thư mục dự án.</p>
+<h2>Điều ước đã nhận</h2><button id="refresh">Cập nhật hộp thư</button><section id="inbox"></section></main>
+<script>
+const $=id=>document.getElementById(id)
+async function request(path,method='GET',body){
+ const r=await fetch('/api/'+path,{method,headers:{'X-Party':'1','Content-Type':'application/json'},body:JSON.stringify(body)})
+ if(r.status===401){$('main').hidden=true;$('login').hidden=false}
+ if(!r.ok)throw Error(({401:'Kiểm tra mật khẩu hoặc đăng nhập lại.',429:'Hãy chờ một phút.',400:'Kiểm tra nội dung, tối đa 20 thiệp.'})[r.status]||'Vui lòng thử lại.')
+ if(method==='GET')return r.json()
+}
+async function load(all=true){
+ const {wishes}=await request('admin/')
+ if(all){
+  $('login').hidden=true;$('main').hidden=false
+
+ }
+ $('inbox').textContent=wishes.length?'':'Chưa có điều ước.'
+ for(const w of wishes){
+  const el=document.createElement('article')
+  el.textContent=new Date(w.created+'Z').toLocaleString('vi-VN')+'\n'+w.text
+  $('inbox').append(el)
+ }
+}
+const run=fn=>async e=>{
+ e.preventDefault();$('status').textContent=''
+ try{await fn()}catch(err){$('status').textContent=err.message}
+}
+$('login').onsubmit=run(async()=>{
+ const text=$('pw').value;$('pw').value=''
+ await request('login','POST',{text});await load()
+})
+$('logout').onclick=run(async()=>{await request('admin/logout','POST');location.reload()})
+$('refresh').onclick=run(()=>load(false))
+load().catch(()=>{})
+</script></html>

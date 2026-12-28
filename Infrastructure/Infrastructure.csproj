@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><RollForward>Major</RollForward></PropertyGroup>
+<ItemGroup><ProjectReference Include="../Application/Application.csproj"/><PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="$(EFVersion)"/></ItemGroup>
+</Project>

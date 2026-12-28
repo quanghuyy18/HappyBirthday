@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+<PropertyGroup><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><RollForward>Major</RollForward></PropertyGroup>
+<ItemGroup><ProjectReference Include="../Infrastructure/Infrastructure.csproj"/></ItemGroup>
+</Project>
