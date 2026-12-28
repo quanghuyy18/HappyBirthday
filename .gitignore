@@ -1,0 +1,17 @@
+bin/
+obj/
+.tests/
+*.db*
+*.zip
+.env
+*.log
+NoiDungSinhNhat.json*
+.vs/
+*.user
+*.suo
+*.sqlite
+*.sqlite3
+*.sqlite-*
+.env.*
+!.env.example
+appsettings.*.local.json
